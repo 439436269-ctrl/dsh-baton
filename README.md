@@ -1,5 +1,7 @@
 # Baton
 
+English · [中文](README.zh.md)
+
 **Three next-step candidates above the composer.** After an assistant turn, Baton shows three different moves — verify what just happened, advance to the next concrete step, or correct the direction. `Tab` takes the first, `1/2/3` picks one, and Baton remembers what you accepted.
 
 ![Baton: three candidates above the composer](docs/dock-zh.png)
@@ -85,9 +87,15 @@ node --test test/*.test.mjs   # unit: contract + learning
 node test/e2e-live.mjs        # live: temp profile + Chrome; quarantines its session
 ```
 
-The live script boots the `baton-test` profile with the app-bundled `dsh` CLI, drives one real turn in headless Chrome, asserts the dock contract (three candidates, localized kinds, a disjoint reroll, `2`/`Tab`/`Esc`), and moves the session it created into `$DSH_HOME/_quarantine-sessions` afterwards. It needs a working model route; set `BATON_PROFILE`, `DSH_CLI` or `DSH_HOME` to override the defaults.
+The live script boots the `baton-test` profile with the app-bundled `dsh` CLI, drives one real turn in headless Chrome, asserts the dock contract (three candidates, localized kinds, a disjoint reroll, `2`/`Tab`/`Esc`), checks that the settings toggle is written to the profile patch and survives a reload, and moves the session it created into `$DSH_HOME/_quarantine-sessions` afterwards. It needs a working model route; set `BATON_PROFILE`, `DSH_CLI` or `DSH_HOME` to override the defaults.
 
 Layout: `index.js` (wiring) · `lib/contract.js` (JSON contract) · `lib/prompt.js` · `lib/generate.js` · `lib/predict.js` · `lib/http.js` · `lib/learning.js` · `client.js`.
+
+## Compatibility
+
+- 0.2.2 line: `connection.admit`.
+- 0.2.3 line: `admit` moved onto the `connection.authentication` sub-service; `lib/http.js` probes `connection.authentication`, its property form, then `connection.admit`, and falls through when one throws.
+- `engines.dsh` stays on `0.2.2.x` until the plugin has actually been run on 0.2.3.
 
 ## License
 

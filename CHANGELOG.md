@@ -10,3 +10,6 @@
 - Unit tests for the contract and the learning store.
 - Live end-to-end script (`test/e2e-live.mjs`): boots the `baton-test` profile, drives a real turn in Chrome, asserts the dock contract, and quarantines the session it creates.
 - `icon.svg` (128×128) and a desensitized README screenshot (`docs/dock-zh.png`).
+- Chinese README (`README.zh.md`) with a language switch; English stays the default `README.md`.
+- Settings-page e2e: toggles the master switch, asserts it is written to the profile patch, survives a reload, and restores.
+- Admission compatibility layer (`lib/http.js`): probes `connection.authentication`, its property form, then `connection.admit`, so the 0.2.3 move is handled without dropping 0.2.2.

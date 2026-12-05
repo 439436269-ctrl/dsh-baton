@@ -32,6 +32,7 @@ import { homedir } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { zstdDecompressSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -153,8 +154,25 @@ function findSessionDir(sessionId) {
 }
 
 /**
+ * Whether one session log already contains this run's prompt. Used as a safe
+ * override when the app reuses a session directory created by an earlier probe.
+ *
+ * @param {string} dir session directory.
+ * @returns {boolean} true when the prompt is present.
+ */
+function sessionHasPrompt(dir) {
+  try {
+    const file = readdirSync(dir).find((name) => name.endsWith('.zstd'))
+    if (file === undefined) return false
+    return zstdDecompressSync(readFileSync(join(dir, file))).toString('utf8').includes(PROMPT)
+  } catch {
+    return false
+  }
+}
+
+/**
  * Move exactly the session this run used. A directory that predates the run is
- * left alone: it belongs to a real conversation.
+ * left alone unless its log already contains this run's prompt.
  *
  * @param {string | null} sessionId session id read from the page.
  * @param {number} since epoch ms when the run started.
@@ -164,7 +182,8 @@ function quarantineSession(sessionId, since) {
   if (keepSession || sessionId === null) return []
   const dir = findSessionDir(sessionId)
   if (dir === undefined) return []
-  if (statSync(dir).ctimeMs < since - 5000) {
+  const fresh = statSync(dir).ctimeMs >= since - 5000
+  if (!fresh && !sessionHasPrompt(dir)) {
     console.warn(`- not quarantining ${dir}: it predates this run`)
     return []
   }
@@ -302,6 +321,48 @@ async function assertDraft(page, expected) {
   assert.equal(draft.trim(), expected.trim(), `composer draft should be ${JSON.stringify(expected)}`)
 }
 
+/**
+ * Open Settings → General (Chinese UI).
+ *
+ * @param {import('playwright-core').Page} page the app page.
+ * @returns {Promise<void>} resolves when the General tab is visible.
+ */
+async function openGeneralSettings(page) {
+  const continueButton = page.getByRole('button', { name: '继续' })
+  if ((await continueButton.count()) > 0) {
+    await continueButton.first().click()
+    await page.waitForTimeout(300)
+  }
+  await page.locator('button[aria-label="账号菜单"]').click()
+  await page.waitForTimeout(300)
+  await page.getByText('设置', { exact: true }).first().click()
+  await page.waitForTimeout(700)
+  await page.getByText('通用设置', { exact: true }).first().click()
+  await page.waitForTimeout(700)
+}
+
+/**
+ * Locate the switch that owns the 「下一步候选」 settings row.
+ *
+ * @param {import('playwright-core').Page} page the app page.
+ * @returns {Promise<import('playwright-core').Locator | undefined>} the switch.
+ */
+async function batonSwitch(page) {
+  const index = await page.evaluate(() => {
+    const row = Array.from(document.querySelectorAll('*')).find((element) => element.textContent?.trim() === '下一步候选')
+    if (!row) return -1
+    const all = Array.from(document.querySelectorAll('[role=switch]'))
+    let node = row
+    for (let depth = 0; depth < 8 && node; depth += 1) {
+      const found = node.querySelector('[role=switch]')
+      if (found) return all.indexOf(found)
+      node = node.parentElement
+    }
+    return -1
+  })
+  return index < 0 ? undefined : page.locator('[role=switch]').nth(index)
+}
+
 async function main() {
   const startedAt = Date.now()
   ensureProfile()
@@ -408,6 +469,34 @@ async function main() {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(400)
     assert.equal(await page.locator('[data-dsh-baton="ready"]').count(), 0, 'Esc must dismiss the dock')
+
+    // Settings → General: the toggle writes through configForms into the
+    // profile patch, survives a reload, and restores.
+    const patchPath = join(DSH_HOME, 'profiles', PROFILE, 'cordis.patch.yml')
+    await openGeneralSettings(page)
+    const toggle = await batonSwitch(page)
+    assert.ok(toggle !== undefined, 'the Baton settings row is missing')
+    // A previous failed run may have left the switch off; normalize first.
+    if ((await toggle.getAttribute('aria-checked')) === 'false') {
+      await toggle.click()
+      await page.waitForTimeout(800)
+    }
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true', 'the toggle should start enabled')
+    await toggle.click()
+    await page.waitForTimeout(1200)
+    assert.equal(await (await batonSwitch(page)).getAttribute('aria-checked'), 'false', 'the toggle did not flip off')
+    assert.match(readFileSync(patchPath, 'utf8'), /id: baton[\s\S]*?enabled:\s*false/, 'enabled=false was not written to the profile patch')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.waitForTimeout(2200)
+    await openGeneralSettings(page)
+    const restored = await batonSwitch(page)
+    assert.ok(restored !== undefined, 'the Baton settings row is missing after reload')
+    assert.equal(await restored.getAttribute('aria-checked'), 'false', 'the toggle did not persist across reload')
+    await restored.click()
+    await page.waitForTimeout(1200)
+    assert.equal(await (await batonSwitch(page)).getAttribute('aria-checked'), 'true', 'the toggle did not flip back')
+    assert.match(readFileSync(patchPath, 'utf8'), /id: baton[\s\S]*?enabled:\s*true/, 'enabled=true was not restored')
+    console.log('ok: settings toggle persists through configForms (off → reload → on)')
 
     assert.equal(errors.length, 0, `console errors: ${JSON.stringify(errors)}`)
     assert.ok(feedback.some((entry) => entry.status === 200 && entry.body.includes('"recorded":true')), 'accept feedback was not recorded')
