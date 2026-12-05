@@ -38,7 +38,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
 const LOCAL_APPDATA = process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
 const DSH_CLI =
-  process.env.DSH_CLI ?? join(LOCAL_APPDATA, 'DeepSeek Harness', 'resources', 'runtime', 'cli', 'bin', 'dsh.cmd')
+  process.env.DSH_CLI ??
+  join(LOCAL_APPDATA, 'Programs', 'DeepSeek Harness', 'resources', 'runtime', 'cli', 'bin', 'dsh.cmd')
 const DSH_HOME = process.env.DSH_HOME ?? join(homedir(), '.dsh')
 const PROFILE = process.env.BATON_PROFILE ?? 'baton-test'
 const BROWSER_HOME = process.env.BROWSER_HOME ?? join(homedir(), '.dsh-browser')
@@ -46,6 +47,7 @@ const SESSIONS = join(DSH_HOME, 'sessions')
 const QUARANTINE = join(DSH_HOME, '_quarantine-sessions')
 const ARTIFACTS = join(REPO, '.e2e-artifacts')
 const PROMPT = '用一句话说明 DSH 的插件系统'
+const PACKAGE = '@vfvrpq/dsh-baton'
 const HOST_URL_TIMEOUT_MS = 60_000
 const DOCK_TIMEOUT_MS = 180_000
 const REROLL_TIMEOUT_MS = 120_000
@@ -102,7 +104,13 @@ function ensureProfile() {
 
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const bundles = manifest?.dsh?.profile?.bundles ?? []
-  if (bundles.includes('dsh-baton')) return
+  // Migrate a profile created before the package moved to its npm scope.
+  if (bundles.includes('dsh-baton')) {
+    manifest.dsh.profile.bundles = bundles.filter((name) => name !== 'dsh-baton')
+    if (manifest.dependencies !== undefined) delete manifest.dependencies['dsh-baton']
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+  }
+  if ((manifest?.dsh?.profile?.bundles ?? []).includes(PACKAGE)) return
 
   const result = spawnSync(`"${DSH_CLI}" plugin --profile ${PROFILE} add "${REPO}"`, {
     shell: true,
@@ -110,7 +118,7 @@ function ensureProfile() {
     windowsHide: true,
   })
   if (result.status !== 0) {
-    fail(`could not add dsh-baton to profile ${PROFILE}:\n${result.stdout}\n${result.stderr}`)
+    fail(`could not add ${PACKAGE} to profile ${PROFILE}:\n${result.stdout}\n${result.stderr}`)
   }
 }
 
@@ -341,8 +349,8 @@ async function main() {
     await newSession.first().click()
     await page.waitForTimeout(1200)
 
-    const batonBoot = await page.evaluate(() => (window.__DSH_BOOT__?.entries ?? []).filter((entry) => entry.id === 'dsh-baton'))
-    assert.equal(batonBoot.length, 1, 'the dsh-baton client bundle must be in __DSH_BOOT__.entries')
+    const batonBoot = await page.evaluate((pkg) => (window.__DSH_BOOT__?.entries ?? []).filter((entry) => entry.id === pkg), PACKAGE)
+    assert.equal(batonBoot.length, 1, `the ${PACKAGE} client bundle must be in __DSH_BOOT__.entries`)
 
     await page.locator('[data-composer-input]').click()
     await page.keyboard.type(PROMPT)

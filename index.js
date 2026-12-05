@@ -3,7 +3,7 @@ import { registerApi } from './lib/http.js'
 import { createBaton } from './lib/predict.js'
 
 /** Module name; must match the package name and the bundle row name. */
-export const name = 'dsh-baton'
+export const name = '@vfvrpq/dsh-baton'
 
 /** Host services this plugin cannot work without. */
 export const inject = ['sessions', 'connection', 'webServer', 'llm', 'agentDefaultModel']

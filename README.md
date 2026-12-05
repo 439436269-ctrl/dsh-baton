@@ -23,7 +23,7 @@ Every candidate must carry a concrete fact from the turn (file, command, test, e
 ## Install
 
 ```
-dsh plugin --profile desktop add dsh-baton
+dsh plugin --profile desktop add @vfvrpq/dsh-baton
 ```
 
 Requires DSH `0.2.2-rc.1` – `0.2.2.x`. The client half loads on the next page refresh.
