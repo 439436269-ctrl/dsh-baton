@@ -1,0 +1,72 @@
+{
+  "name": "dsh-baton",
+  "version": "0.1.0",
+  "description": "Three next-step candidates above the composer for DeepSeek Harness: pick one with Tab or 1/2/3, and Baton learns how you write.",
+  "license": "MIT",
+  "author": "439436269-ctrl",
+  "homepage": "https://github.com/439436269-ctrl/dsh-baton#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/439436269-ctrl/dsh-baton.git"
+  },
+  "bugs": {
+    "url": "https://github.com/439436269-ctrl/dsh-baton/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13",
+    "dsh": ">=0.2.2-rc.1 <0.2.3-0"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek",
+    "deepseek-harness",
+    "dsh-plugin",
+    "composer",
+    "suggestion",
+    "next-step",
+    "candidates"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**/*.js",
+    "prompt.zh.txt",
+    "prompt.en.txt",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/*.png",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e-live.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
