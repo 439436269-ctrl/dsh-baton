@@ -49,6 +49,10 @@ const PROMPT = '用一句话说明 DSH 的插件系统'
 const HOST_URL_TIMEOUT_MS = 60_000
 const DOCK_TIMEOUT_MS = 180_000
 const REROLL_TIMEOUT_MS = 120_000
+// The 1440×900 page puts the sidebar (real workspace and session titles) on the
+// left. Artifacts are meant to be shareable, so every screenshot is clipped to
+// the main area; docs/dock-zh.png was produced the same way.
+const MAIN_AREA_CLIP = { x: 272, y: 70, width: 1168, height: 830 }
 
 const keepSession = process.argv.includes('--keep-session')
 
@@ -359,7 +363,7 @@ async function main() {
       kinds.every((kind) => ['核查', '推进', '纠偏', 'VERIFY', 'NEXT', 'FIX'].includes(kind.trim())),
       `unexpected kind labels: ${JSON.stringify(kinds)}`,
     )
-    await page.screenshot({ path: join(ARTIFACTS, 'dock.png') })
+    await page.screenshot({ path: join(ARTIFACTS, 'dock.png'), clip: MAIN_AREA_CLIP })
 
     // Reroll must produce a disjoint batch.
     await page.locator('[data-dsh-baton-reroll]').click()
@@ -380,7 +384,7 @@ async function main() {
     await page.keyboard.press('2')
     await page.waitForTimeout(500)
     await assertDraft(page, second[1])
-    await page.screenshot({ path: join(ARTIFACTS, 'accepted.png') })
+    await page.screenshot({ path: join(ARTIFACTS, 'accepted.png'), clip: MAIN_AREA_CLIP })
 
     // Clearing restores the batch without a model call, then Tab takes the first.
     await clearComposer(page)
