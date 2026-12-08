@@ -174,6 +174,24 @@ function sessionHasPrompt(dir) {
 }
 
 /**
+ * Whether a session already belongs to a human conversation. A fresh app open
+ * can reuse an empty draft (the same id stays in the DOM); that is safe to
+ * write into, but a session with user messages is not.
+ *
+ * @param {string} dir session directory.
+ * @returns {boolean} true when at least one user message is present.
+ */
+function sessionHasUserMessages(dir) {
+  try {
+    const file = readdirSync(dir).find((name) => name.endsWith('.zstd'))
+    if (file === undefined) return false
+    return zstdDecompressSync(readFileSync(join(dir, file))).toString('utf8').includes('"role":"user"')
+  } catch {
+    return true
+  }
+}
+
+/**
  * Move exactly the session this run used. A directory that predates the run is
  * left alone unless its log already contains this run's prompt.
  *
@@ -414,19 +432,19 @@ async function main() {
     const beforeId = await sessionIdFromPage(page)
     console.log(`session before: ${beforeId ?? '(none)'}`)
 
-    const newSession = page.locator('button:has-text("新会话")')
+    // The real control is the icon button labelled 新建会话; the string
+    // "新会话" also matches the session row and a label span.
+    const newSession = page.locator('button[aria-label="新建会话"]').last()
     if ((await newSession.count()) === 0) fail('the New session button is missing')
-    await newSession.first().click()
+    await newSession.click()
     await page.waitForTimeout(1200)
 
-    // Refuse before sending anything if the app still points at the previous
-    // (pre-run) conversation.
-    if (beforeId !== null) {
-      const currentId = await sessionIdFromPage(page)
-      const currentDir = currentId === null ? undefined : findSessionDir(currentId)
-      if (currentId === beforeId && currentDir !== undefined && statSync(currentDir).ctimeMs < startedAt - 30_000) {
-        fail('refusing to run: New session did not replace the previously open conversation')
-      }
+    // The app may reuse an empty draft, keeping the same session id. That is
+    // fine — but never send into a conversation that already has user turns.
+    const openedId = await sessionIdFromPage(page)
+    const openedDir = openedId === null ? undefined : findSessionDir(openedId)
+    if (openedDir !== undefined && sessionHasUserMessages(openedDir)) {
+      fail('refusing to run: the opened conversation already has user messages')
     }
 
     const batonBoot = await page.evaluate((pkg) => (window.__DSH_BOOT__?.entries ?? []).filter((entry) => entry.id === pkg), PACKAGE)
@@ -439,10 +457,6 @@ async function main() {
     await waitForDock(page)
     usedId = await sessionIdFromPage(page)
     assert.ok(usedId !== null, 'the open conversation does not expose a session id')
-    const usedDir = findSessionDir(usedId)
-    if (beforeId !== null && beforeId === usedId && usedDir !== undefined && statSync(usedDir).ctimeMs < startedAt - 30_000) {
-      fail('refusing to run: New session did not replace the previously open conversation')
-    }
     console.log(`session used: ${usedId}`)
     const first = await candidateTexts(page)
     assert.equal(first.length, 3, `expected 3 candidates, got ${first.length}`)
