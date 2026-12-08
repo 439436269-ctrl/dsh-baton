@@ -29,3 +29,10 @@ Release record for `@vfvrpq/dsh-baton`.
 - shasum: `5a70ab25c215ae350df1acf661e45a3368e3a7b2`; 24 files.
 - `docs/settings.png` refreshed; `npm install @vfvrpq/dsh-baton@0.1.2` verified in a clean project with a fresh cache.
 - Tests: 17 unit tests pass; live e2e passes (candidates, reroll, keys, settings toggle persistence) after the settings-row change.
+
+## 0.1.3 — 2026-12-08
+
+- The package and version now sit on the same line as the row title: `下一步候选  @vfvrpq/dsh-baton · v0.1.3`.
+- shasum: `3813c0bee560ac3f07d07c0e270d56323c352820`; 24 files.
+- `docs/settings.png` refreshed. Verified in a live host at 800×800 (settings dialog, General tab).
+- Unit tests pass. The live e2e is currently blocked by a local harness quirk: the temp profile reopens its previous conversation and "New session" does not change the conversation id, so the pre-send guard refuses to run. No session was written to; this is test infrastructure, not the plugin.
