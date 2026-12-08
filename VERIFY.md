@@ -43,3 +43,10 @@ Release record for `@vfvrpq/dsh-baton`.
 - The footer's left side now shows `Baton · 学习仅存本机` / `Baton · learning stays on this device` instead of the old `Tab` label.
 - shasum: `2267a17f13e963b1152e6308ef72330042b91baa`; 24 files.
 - `docs/candidates.png` refreshed from a live host (1168×800, main area only).
+
+## 0.1.5 — 2026-12-08
+
+- The footer now reads `@vfvrpq/dsh-baton@<version> · 下一步候选` (`next-step candidates` in English) instead of the vague brand line.
+- The running version is fetched from the Host `prefs` endpoint once per dock mount, so the label follows the installed package rather than a hardcoded string.
+- shasum: `a17d615549b8b2a9c45d01e84f994d095c4cf444`; 24 files; `docs/candidates.png` refreshed.
+- Desktop install note: npmmirror had not mirrored 0.1.5 yet, so the profile install needed `registry=https://registry.npmjs.org/`.
