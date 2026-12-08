@@ -14,3 +14,11 @@ Release record for `@vfvrpq/dsh-baton`.
 - package contents: 21 files, 72.6 kB packed / 139.3 kB unpacked (`npm pack --dry-run` local, same file list as the published tarball)
 - install check: `npm install @vfvrpq/dsh-baton@0.1.0` in a clean temp project succeeded; installed version reported `0.1.0`.
 - tests: 17 unit tests pass (`node --test test/*.test.mjs`); live e2e passes on DSH 0.2.2-rc.5 — three candidates, localized kinds, disjoint reroll, `2`/`Tab`/`Esc`, and the settings toggle written through configForms and surviving a reload.
+
+## 0.1.1 — 2026-12-08
+
+- Docs-only release; code is identical to 0.1.0.
+- shasum: `e891a22a2679f29b5298e2e884d852e0a279f084`; 24 files / 249.6 kB packed.
+- Screenshots added: `docs/candidates.png`, `docs/accepted.png`, `docs/rerolled.png`, `docs/settings.png`; `docs/dock-zh.png` removed (superseded by `candidates.png`).
+- Both READMEs render the gallery. Every image is clipped to the main conversation area; no workspace names, session titles, account data or local paths appear.
+- Registry note: `dist-tags.latest` turned to 0.1.1 immediately, but an `npm install` in a project with a warm corgi cache may briefly fail with `notarget`; a fresh cache installs 0.1.1 and lists the four screenshots.
