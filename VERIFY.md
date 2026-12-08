@@ -22,3 +22,10 @@ Release record for `@vfvrpq/dsh-baton`.
 - Screenshots added: `docs/candidates.png`, `docs/accepted.png`, `docs/rerolled.png`, `docs/settings.png`; `docs/dock-zh.png` removed (superseded by `candidates.png`).
 - Both READMEs render the gallery. Every image is clipped to the main conversation area; no workspace names, session titles, account data or local paths appear.
 - Registry note: `dist-tags.latest` turned to 0.1.1 immediately, but an `npm install` in a project with a warm corgi cache may briefly fail with `notarget`; a fresh cache installs 0.1.1 and lists the four screenshots.
+
+## 0.1.2 — 2026-12-08
+
+- The General settings row now shows the npm package and running version (`@vfvrpq/dsh-baton · v0.1.2`) above the description, so the row is identifiable.
+- shasum: `5a70ab25c215ae350df1acf661e45a3368e3a7b2`; 24 files.
+- `docs/settings.png` refreshed; `npm install @vfvrpq/dsh-baton@0.1.2` verified in a clean project with a fresh cache.
+- Tests: 17 unit tests pass; live e2e passes (candidates, reroll, keys, settings toggle persistence) after the settings-row change.
