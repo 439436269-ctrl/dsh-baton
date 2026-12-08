@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-08
+
+### Documentation
+
+- Add screenshots for the three-candidate panel, `Tab` accept, reroll, and the Settings toggle. Every image is clipped to the main area, with no workspace or session titles.
+- Code is unchanged from 0.1.0.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

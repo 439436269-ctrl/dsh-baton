@@ -49,12 +49,15 @@ const QUARANTINE = join(DSH_HOME, '_quarantine-sessions')
 const ARTIFACTS = join(REPO, '.e2e-artifacts')
 const PROMPT = '用一句话说明 DSH 的插件系统'
 const PACKAGE = '@vfvrpq/dsh-baton'
+// Default installs the checkout; set BATON_INSTALL_SPEC=@vfvrpq/dsh-baton to
+// exercise the published tarball instead.
+const INSTALL_SPEC = process.env.BATON_INSTALL_SPEC ?? REPO
 const HOST_URL_TIMEOUT_MS = 60_000
 const DOCK_TIMEOUT_MS = 180_000
 const REROLL_TIMEOUT_MS = 120_000
 // The 1440×900 page puts the sidebar (real workspace and session titles) on the
 // left. Artifacts are meant to be shareable, so every screenshot is clipped to
-// the main area; docs/dock-zh.png was produced the same way.
+// the main area; docs/candidates.png was produced the same way.
 const MAIN_AREA_CLIP = { x: 272, y: 70, width: 1168, height: 830 }
 
 const keepSession = process.argv.includes('--keep-session')
@@ -113,7 +116,7 @@ function ensureProfile() {
   }
   if ((manifest?.dsh?.profile?.bundles ?? []).includes(PACKAGE)) return
 
-  const result = spawnSync(`"${DSH_CLI}" plugin --profile ${PROFILE} add "${REPO}"`, {
+  const result = spawnSync(`"${DSH_CLI}" plugin --profile ${PROFILE} add "${INSTALL_SPEC}"`, {
     shell: true,
     encoding: 'utf8',
     windowsHide: true,

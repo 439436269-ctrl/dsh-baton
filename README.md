@@ -4,9 +4,27 @@ English · [中文](README.zh.md)
 
 **Three next-step candidates above the composer.** After an assistant turn, Baton shows three different moves — verify what just happened, advance to the next concrete step, or correct the direction. `Tab` takes the first, `1/2/3` picks one, and Baton remembers what you accepted.
 
-![Baton: three candidates above the composer](docs/dock-zh.png)
+![Baton: three candidates above the composer](docs/candidates.png)
 
 *Chinese UI; candidates follow the conversation language.*
+
+## Screenshots
+
+![Three candidates above the composer](docs/candidates.png)
+
+*After a turn: three different moves — verify, next, fix.*
+
+![Tab fills the composer](docs/accepted.png)
+
+*`Tab` (or `1/2/3`) puts the candidate into the draft; nothing is sent.*
+
+![Another batch](docs/rerolled.png)
+
+*`↻` asks for a different batch; none of the shown candidates repeat.*
+
+![Settings toggle](docs/settings.png)
+
+*The master switch lives in Settings → General.*
 
 > Status: preview build (host half + client dock + JSON contract + live e2e). Not on npm yet.
 
