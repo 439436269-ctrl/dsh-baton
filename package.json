@@ -1,6 +1,6 @@
 {
   "name": "@vfvrpq/dsh-baton",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Three next-step candidates above the composer for DeepSeek Harness: pick one with Tab or 1/2/3, and Baton learns how you write.",
   "license": "MIT",
   "author": "439436269-ctrl",

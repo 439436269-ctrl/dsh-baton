@@ -174,6 +174,12 @@ window.__ModuleLoader__.load({
         minWidth: 0,
         paddingRight: '48px',
       },
+      settingsTitleRow: {
+        display: 'flex',
+        alignItems: 'baseline',
+        flexWrap: 'wrap',
+        gap: '8px',
+      },
       settingsTitle: {
         color: 'var(--dsw-alias-label-primary)',
         fontSize: '14px',
@@ -610,8 +616,12 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: STYLE.settingsText },
-          h('div', { style: STYLE.settingsTitle }, t('settingsTitle')),
-          h('div', { style: STYLE.settingsMeta }, `${PACKAGE_NAME}${version === '' ? '' : ` · v${version}`}`),
+          h(
+            'div',
+            { style: STYLE.settingsTitleRow },
+            h('span', { style: STYLE.settingsTitle }, t('settingsTitle')),
+            h('span', { style: STYLE.settingsMeta }, `${PACKAGE_NAME}${version === '' ? '' : ` · v${version}`}`),
+          ),
           h('div', { style: STYLE.settingsDesc }, description),
         ),
         h(

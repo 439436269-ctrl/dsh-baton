@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.3] - 2026-12-08
+
+### Changed
+
+- Put the package and version on the same line as the row title: `下一步候选  @vfvrpq/dsh-baton · v0.1.3`.
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed
