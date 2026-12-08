@@ -36,3 +36,10 @@ Release record for `@vfvrpq/dsh-baton`.
 - shasum: `3813c0bee560ac3f07d07c0e270d56323c352820`; 24 files.
 - `docs/settings.png` refreshed. Verified in a live host at 800×800 (settings dialog, General tab).
 - Unit tests pass. The live e2e is currently blocked by a local harness quirk: the temp profile reopens its previous conversation and "New session" does not change the conversation id, so the pre-send guard refuses to run. No session was written to; this is test infrastructure, not the plugin.
+
+## 0.1.4 — 2026-12-08
+
+- The `Tab` keycap now sits immediately left of `1` on the first row, so the first candidate reads `Tab 1`.
+- The footer's left side now shows `Baton · 学习仅存本机` / `Baton · learning stays on this device` instead of the old `Tab` label.
+- shasum: `2267a17f13e963b1152e6308ef72330042b91baa`; 24 files.
+- `docs/candidates.png` refreshed from a live host (1168×800, main area only).
