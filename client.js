@@ -40,7 +40,7 @@ window.__ModuleLoader__.load({
         dismiss: 'Dismiss this batch',
         another: 'Another batch',
         thinking: 'Asking for another batch…',
-        footerNote: 'Baton · learning stays on this device',
+        footerNote: 'next-step candidates',
         settingsTitle: 'Next-step candidates',
         settingsDescription:
           'Three different next messages above the composer after a reply. One extra model call per batch; nothing enters the transcript.',
@@ -54,7 +54,7 @@ window.__ModuleLoader__.load({
         dismiss: '忽略本批',
         another: '换一批',
         thinking: '换一批中…',
-        footerNote: 'Baton · 学习仅存本机',
+        footerNote: '下一步候选',
         settingsTitle: '下一步候选',
         settingsDescription: '助手回复后在输入框上方给三条不同走法的下一条消息。每批一次模型调用，不进会话记录。',
         settingsUnavailable: '宿主插件运行后可用。',
@@ -337,6 +337,7 @@ window.__ModuleLoader__.load({
       const [items, setItems] = React.useState(null)
       const [busy, setBusy] = React.useState(false)
       const [rerolling, setRerolling] = React.useState(false)
+      const [version, setVersion] = React.useState('')
       const abortRef = React.useRef(null)
       const previousRunning = React.useRef(running)
       const previousIdleEmpty = React.useRef(false)
@@ -356,6 +357,20 @@ window.__ModuleLoader__.load({
         lastItemsRef.current = null
         dismissedRef.current = false
       }, [sessionId])
+
+      // The footer identifies the package with its running version; ask once
+      // per mount and keep the label stable if the call fails.
+      React.useEffect(() => {
+        let alive = true
+        const controller = new AbortController()
+        runtime.prefs(controller.signal).then((value) => {
+          if (alive && value !== null && typeof value.version === 'string') setVersion(value.version)
+        })
+        return () => {
+          alive = false
+          controller.abort()
+        }
+      }, [runtime])
 
       React.useEffect(() => {
         if (!running) return
@@ -537,7 +552,11 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: STYLE.footer },
-          h('span', { style: STYLE.hint }, footerNote),
+          h(
+            'span',
+            { style: STYLE.hint },
+            `@vfvrpq/dsh-baton${version === '' ? '' : `@${version}`} · ${footerNote}`,
+          ),
           h(
             'button',
             {

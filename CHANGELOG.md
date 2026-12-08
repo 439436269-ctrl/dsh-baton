@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.5] - 2026-12-08
+
+### Changed
+
+- The footer now reads `@vfvrpq/dsh-baton@<version> · 下一步候选` (English: `next-step candidates`), so the panel identifies the package and says what it is.
+
 ## [0.1.4] - 2026-12-08
 
 ### Changed
