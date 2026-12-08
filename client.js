@@ -40,6 +40,7 @@ window.__ModuleLoader__.load({
         dismiss: 'Dismiss this batch',
         another: 'Another batch',
         thinking: 'Asking for another batch…',
+        footerNote: 'Baton · learning stays on this device',
         settingsTitle: 'Next-step candidates',
         settingsDescription:
           'Three different next messages above the composer after a reply. One extra model call per batch; nothing enters the transcript.',
@@ -53,6 +54,7 @@ window.__ModuleLoader__.load({
         dismiss: '忽略本批',
         another: '换一批',
         thinking: '换一批中…',
+        footerNote: 'Baton · 学习仅存本机',
         settingsTitle: '下一步候选',
         settingsDescription: '助手回复后在输入框上方给三条不同走法的下一条消息。每批一次模型调用，不进会话记录。',
         settingsUnavailable: '宿主插件运行后可用。',
@@ -120,6 +122,18 @@ window.__ModuleLoader__.load({
         borderRadius: 'var(--dsw-radius-sm, 4px)',
         fontSize: '10px',
         lineHeight: '14px',
+        color: 'var(--dsw-alias-label-tertiary)',
+      },
+      keycapTab: {
+        flex: 'none',
+        minWidth: '26px',
+        textAlign: 'center',
+        padding: '0 5px',
+        border: '1px solid var(--dsw-alias-border-l2)',
+        borderRadius: 'var(--dsw-radius-sm, 4px)',
+        fontSize: '10px',
+        lineHeight: '14px',
+        letterSpacing: '.02em',
         color: 'var(--dsw-alias-label-tertiary)',
       },
       footer: {
@@ -485,6 +499,7 @@ window.__ModuleLoader__.load({
       const dismissLabel = typeof t === 'function' ? t('dismiss') : 'dismiss'
       const anotherLabel = typeof t === 'function' ? t('another') : 'another'
       const thinkingLabel = typeof t === 'function' ? t('thinking') : '…'
+      const footerNote = typeof t === 'function' ? t('footerNote') : 'Baton'
 
       const kindLabel = (kind) => {
         const key = kind === 'verify' ? 'kindVerify' : kind === 'fix' ? 'kindFix' : 'kindNext'
@@ -510,6 +525,7 @@ window.__ModuleLoader__.load({
           },
           h('span', { style: STYLE.kind }, kindLabel(item.kind)),
           h('span', { style: STYLE.text }, rerolling ? thinkingLabel : item.text),
+          index === 0 ? h('kbd', { style: STYLE.keycapTab, 'aria-hidden': true }, 'Tab') : null,
           h('kbd', { style: STYLE.keycap, 'aria-hidden': true }, String(index + 1)),
         ),
       )
@@ -521,7 +537,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: STYLE.footer },
-          h('span', { style: STYLE.hint }, 'Tab'),
+          h('span', { style: STYLE.hint }, footerNote),
           h(
             'button',
             {

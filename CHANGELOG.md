@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4] - 2026-12-08
+
+### Changed
+
+- The `Tab` keycap now sits next to `1` on the first row, so the first candidate reads `Tab 1`.
+- The footer shows `Baton · 学习仅存本机` / `Baton · learning stays on this device` instead of a lone `Tab` label.
+
 ## [0.1.3] - 2026-12-08
 
 ### Changed
