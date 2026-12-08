@@ -1,6 +1,16 @@
 import z from '@deepseek-ai/schemastery'
+import { readFileSync } from 'node:fs'
 import { registerApi } from './lib/http.js'
 import { createBaton } from './lib/predict.js'
+
+/** Running package version, shown in the settings row for identification. */
+const VERSION = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version ?? ''
+  } catch {
+    return ''
+  }
+})()
 
 /** Module name; must match the package name and the bundle row name. */
 export const name = '@vfvrpq/dsh-baton'
@@ -41,6 +51,6 @@ export const Config = z.object({
  */
 export function apply(ctx, config) {
   const entryId = typeof ctx.fiber?.entry?.options?.id === 'string' ? ctx.fiber.entry.options.id : null
-  const baton = createBaton(ctx, config, { entryId })
+  const baton = createBaton(ctx, config, { entryId, version: VERSION })
   registerApi(ctx, { predict: baton.handle, feedback: baton.feedback, prefs: baton.prefs })
 }

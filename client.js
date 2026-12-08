@@ -6,6 +6,8 @@ window.__ModuleLoader__.load({
 
     /** Locale namespace owned by this plugin. */
     const NS = 'baton'
+    /** npm package identity, shown in the settings row. */
+    const PACKAGE_NAME = '@vfvrpq/dsh-baton'
     /** Host slot: the full-width row directly above the composer card. */
     const SLOT = 'conversation.input.dock'
     /** Our own cell key; never reuse a shipped id. */
@@ -184,6 +186,13 @@ window.__ModuleLoader__.load({
         fontWeight: 400,
         lineHeight: '18px',
       },
+      settingsMeta: {
+        color: 'var(--dsw-alias-label-tertiary)',
+        fontSize: '11px',
+        fontWeight: 400,
+        lineHeight: '16px',
+        fontFamily: 'var(--dsw-font-mono, ui-monospace, monospace)',
+      },
       switchTrack: {
         boxSizing: 'border-box',
         flex: 'none',
@@ -284,6 +293,7 @@ window.__ModuleLoader__.load({
           return {
             enabled: value.enabled === true,
             entryId: typeof value.entryId === 'string' && value.entryId !== '' ? value.entryId : null,
+            version: typeof value.version === 'string' ? value.version : '',
           }
         },
       }
@@ -546,6 +556,7 @@ window.__ModuleLoader__.load({
       const [status, setStatus] = React.useState('loading')
       const [enabled, setEnabled] = React.useState(false)
       const [entryId, setEntryId] = React.useState(null)
+      const [version, setVersion] = React.useState('')
       const [pending, setPending] = React.useState(false)
 
       React.useEffect(() => {
@@ -559,6 +570,7 @@ window.__ModuleLoader__.load({
           }
           setEnabled(value.enabled)
           setEntryId(value.entryId)
+          setVersion(value.version)
           setStatus(value.entryId === null ? 'unavailable' : 'ready')
         })
         return () => {
@@ -599,6 +611,7 @@ window.__ModuleLoader__.load({
           'div',
           { style: STYLE.settingsText },
           h('div', { style: STYLE.settingsTitle }, t('settingsTitle')),
+          h('div', { style: STYLE.settingsMeta }, `${PACKAGE_NAME}${version === '' ? '' : ` · v${version}`}`),
           h('div', { style: STYLE.settingsDesc }, description),
         ),
         h(

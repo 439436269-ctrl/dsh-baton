@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.2] - 2026-12-08
+
+### Changed
+
+- The General settings row now shows the npm package and the running version (`@vfvrpq/dsh-baton · v0.1.2`), so the row is identifiable.
+
 ## [0.1.1] - 2026-12-08
 
 ### Documentation

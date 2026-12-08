@@ -27,7 +27,7 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
@@ -368,6 +368,12 @@ async function batonSwitch(page) {
 
 async function main() {
   const startedAt = Date.now()
+  // A remembered session would make "New session" reopen it and the run would
+  // write into an older conversation. Start from a clean profile unless asked
+  // to keep it.
+  if (process.env.BATON_KEEP_PROFILE !== '1') {
+    rmSync(join(DSH_HOME, 'profiles', PROFILE), { recursive: true, force: true })
+  }
   ensureProfile()
   mkdirSync(ARTIFACTS, { recursive: true })
   const before = snapshotSessions()
@@ -412,6 +418,16 @@ async function main() {
     if ((await newSession.count()) === 0) fail('the New session button is missing')
     await newSession.first().click()
     await page.waitForTimeout(1200)
+
+    // Refuse before sending anything if the app still points at the previous
+    // (pre-run) conversation.
+    if (beforeId !== null) {
+      const currentId = await sessionIdFromPage(page)
+      const currentDir = currentId === null ? undefined : findSessionDir(currentId)
+      if (currentId === beforeId && currentDir !== undefined && statSync(currentDir).ctimeMs < startedAt - 30_000) {
+        fail('refusing to run: New session did not replace the previously open conversation')
+      }
+    }
 
     const batonBoot = await page.evaluate((pkg) => (window.__DSH_BOOT__?.entries ?? []).filter((entry) => entry.id === pkg), PACKAGE)
     assert.equal(batonBoot.length, 1, `the ${PACKAGE} client bundle must be in __DSH_BOOT__.entries`)
